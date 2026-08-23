@@ -729,14 +729,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <a className="pd-skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
       {/* ── Header ──────────────────────────────────── */}
-      <header className="app-header pd-header">
-        <div className="logo pd-brand" onClick={resetAll} style={{ cursor: 'pointer' }}>
-          <div className="logo-icon pd-brand__icon">📄</div>
-          <div className="logo-text">
-            <span>Smart <span className="highlight">PDF</span> OCR</span>
-          </div>
+      <header className="app-header">
+        <div className="logo" onClick={resetAll} style={{ cursor: 'pointer' }}>
+          <div className="logo-icon">📄</div>
+          <span className="logo-title">Smart <span className="highlight">PDF</span> OCR</span>
         </div>
 
         <div className="header-info">
