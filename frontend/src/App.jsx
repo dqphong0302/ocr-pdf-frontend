@@ -215,8 +215,8 @@ export default function App() {
     const start = Date.now()
     try {
       const res = await fetch(getApiUrl('/api/health'), {
-        headers: getHeaders(),
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(8000),
+        cache: 'no-store',
       })
       if (res.ok) {
         setBackendHealth({ status: 'online', ping: Date.now() - start })
@@ -224,7 +224,8 @@ export default function App() {
         try {
           const qRes = await fetch(getApiUrl('/api/quota/status'), {
             headers: getHeaders(),
-            signal: AbortSignal.timeout(3000)
+            signal: AbortSignal.timeout(5000),
+            cache: 'no-store',
           })
           if (qRes.ok) {
             const serverQuota = await qRes.json()
@@ -237,11 +238,14 @@ export default function App() {
               })
             }
           }
-        } catch {}
+        } catch (e) {
+          console.warn('Quota sync warning:', e)
+        }
       } else {
         setBackendHealth({ status: 'error', ping: null })
       }
-    } catch {
+    } catch (err) {
+      console.warn('Backend ping failed:', err)
       setBackendHealth({ status: 'offline', ping: null })
     }
   }, [getApiUrl, getHeaders])
@@ -732,7 +736,6 @@ export default function App() {
           <div className="logo-icon pd-brand__icon">📄</div>
           <div className="logo-text">
             <span>Smart <span className="highlight">PDF</span> OCR</span>
-            <span className="logo-badge-cloudflare">Cloudflare & Home Server</span>
           </div>
         </div>
 
