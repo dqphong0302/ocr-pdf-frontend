@@ -157,6 +157,25 @@ export default function App() {
   const [resetCountdown, setResetCountdown] = useState(formatTimeUntilMidnight)
   const remainingRuns = Math.max(0, MAX_DAILY_RUNS - quota.used)
 
+  // ── Theme State (Standard PhongDang UI) ───────────────
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('smartpdf_theme') || localStorage.getItem('pdui_theme')
+    if (saved) return saved
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+    localStorage.setItem('smartpdf_theme', theme)
+    localStorage.setItem('pdui_theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark')
+
   // ── Workflow App State ────────────────────────────────
   const [step, setStep] = useState(1)
   const [job, setJob] = useState(null)
@@ -728,71 +747,87 @@ export default function App() {
   }, [currentResult])
 
   return (
-    <div className="app">
-      {/* ── Header ──────────────────────────────────── */}
-      <header className="app-header">
-        <div className="logo" onClick={resetAll} style={{ cursor: 'pointer' }}>
-          <div className="logo-icon">📄</div>
-          <span className="logo-title">Smart <span className="highlight">PDF</span> OCR</span>
-        </div>
-
-        <div className="header-info">
-          {/* Server Connection Status */}
-          <div 
-            className={`server-status-pill ${backendHealth.status}`} 
-            onClick={() => setShowSettingsModal(true)}
-            title={`Backend: ${backendUrl} (${backendHealth.status === 'online' ? `${backendHealth.ping}ms` : 'Offline'})`}
+    <div className="app" id="main-content">
+      {/* ── Header / Topbar (PhongDang UI Standard) ────────────────── */}
+      <header className="header pd-header">
+        <div className="container header-inner pd-container pd-header__inner">
+          <a 
+            href="https://phongdang.io.vn" 
+            className="brand-link pd-brand" 
+            onClick={(e) => { e.preventDefault(); resetAll(); }}
+            title="Smart PDF OCR — phongdang.io.vn"
           >
-            <span className="status-dot" />
-            <span className="status-label">
-              {backendHealth.status === 'online' ? 'Server OK' : backendHealth.status === 'checking' ? 'Connecting...' : 'Server Offline'}
-            </span>
-          </div>
+            <div className="brand-icon pd-brand__icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span className="brand-title pd-brand__title">Smart PDF OCR</span>
+              <span className="brand-sub pd-brand__subtitle">Trích xuất văn bản & Số hóa tài liệu PDF</span>
+            </div>
+          </a>
 
-          {/* Daily Quota Badge */}
-          <div 
-            className={`quota-pill free ${remainingRuns === 0 ? 'empty' : remainingRuns <= 2 ? 'low' : ''}`}
-            onClick={() => setShowQuotaModal(true)}
-            title="Nhấn để xem chi tiết hạn mức hôm nay"
-          >
-            <span className="quota-icon">⚡</span>
-            <span>Hôm nay: <strong>{remainingRuns}/{MAX_DAILY_RUNS}</strong> lượt</span>
-            <span className="quota-hint">· 5 trang/lần</span>
-          </div>
-
-          {/* Active Job Stats */}
-          {job && (
-            <>
-              <div className="header-stat hide-mobile">
-                <span className="icon">📁</span>
-                <span className="stat-truncate" title={job.filename}>{job.filename}</span>
-              </div>
-              <div className="header-stat hide-mobile">
-                <span className="icon">📃</span>
-                <span>{analysis?.total_pages || selectedPages.size} trang</span>
-              </div>
-              {elapsed > 0 && (
-                <div className="header-stat">
-                  <span className="icon">⏱</span>
-                  <span>{elapsed}s</span>
-                </div>
-              )}
-            </>
-          )}
-
-          {job && (
-            <button className="btn-icon-header" onClick={resetAll} title="Tải file mới">
-              🔄 <span className="hide-mobile">File mới</span>
+          <div className="header-actions pd-header__actions">
+            {/* Server Connection Status */}
+            <button 
+              type="button"
+              className={`btn-theme server-status-pill ${backendHealth.status}`} 
+              onClick={() => setShowSettingsModal(true)}
+              title={`Backend: ${backendUrl} (${backendHealth.status === 'online' ? `${backendHealth.ping}ms` : 'Offline'})`}
+            >
+              <span className="status-dot" />
+              <span className="status-label">
+                {backendHealth.status === 'online' ? 'Server OK' : backendHealth.status === 'checking' ? 'Connecting...' : 'Offline'}
+              </span>
             </button>
-          )}
 
-          <button className="btn-icon-header" onClick={loadDashboard} title="Lịch sử dự án OCR">
-            📋 <span className="hide-mobile">Lịch sử</span>
-          </button>
+            {/* Daily Quota Badge */}
+            <button 
+              type="button"
+              className={`btn-theme quota-pill free ${remainingRuns === 0 ? 'empty' : remainingRuns <= 2 ? 'low' : ''}`}
+              onClick={() => setShowQuotaModal(true)}
+              title="Nhấn để xem chi tiết hạn mức hôm nay (5 lượt/ngày, 5 trang/lần)"
+            >
+              <span className="quota-icon">⚡</span>
+              <span><strong>{remainingRuns}/{MAX_DAILY_RUNS}</strong> lượt</span>
+            </button>
 
-          <button className="btn-icon-header" onClick={() => setShowSettingsModal(true)} title="Cài đặt kết nối backend">
-            ⚙️
-          </button>
+            {/* Active Job Stats */}
+            {job && (
+              <>
+                <div className="header-stat hide-mobile" title={job.filename}>
+                  <span className="icon">📁</span>
+                  <span className="stat-truncate">{job.filename}</span>
+                </div>
+                <div className="header-stat hide-mobile">
+                  <span className="icon">📃</span>
+                  <span>{analysis?.total_pages || selectedPages.size} trang</span>
+                </div>
+              </>
+            )}
+
+            {/* History */}
+            <button type="button" className="btn-theme" onClick={loadDashboard} title="Lịch sử dự án OCR">
+              <span>📋</span>
+              <span className="hide-mobile">Lịch sử</span>
+            </button>
+
+            {/* Settings */}
+            <button type="button" className="btn-theme" onClick={() => setShowSettingsModal(true)} title="Cài đặt kết nối backend">
+              <span>⚙️</span>
+            </button>
+
+            {/* Theme Toggle (Standard PhongDang UI) */}
+            <button type="button" className="btn-theme" onClick={toggleTheme} title="Chuyển chế độ Sáng / Tối">
+              <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
+              <span className="hide-mobile">{theme === 'dark' ? 'Sáng' : 'Tối'}</span>
+            </button>
+          </div>
         </div>
       </header>
 
