@@ -2,9 +2,9 @@
 
 > UI nền tảng: **PhongDang UI (PDUI) v1.0.0** · profile `tool` · adapter tại `frontend/src/vendor/`.
 
-Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, được xây dựng để triển khai tĩnh 100% trên **Cloudflare Pages** (tại `https://phongdang.io.vn/smartpdf` hoặc domain tùy chỉnh).
+Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, được xây dựng để triển khai tĩnh 100% trên **Cloudflare Pages** (tại [phongdang.io.vn/smartpdf](https://phongdang.io.vn/smartpdf) hoặc domain tùy chỉnh).
 
-Ứng dụng kết nối trực tiếp tới Backend OCR trên Home Server thông qua Cloudflare Tunnel (`https://smartpdf.phongdang.io.vn`).
+Ứng dụng kết nối trực tiếp tới Backend OCR trên Home Server thông qua Cloudflare Tunnel ([smartpdf.phongdang.io.vn](https://smartpdf.phongdang.io.vn)).
 
 ---
 
