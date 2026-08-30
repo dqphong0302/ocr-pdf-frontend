@@ -1,0 +1,10 @@
+{
+  "name": "ocr-pdf-frontend",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cd frontend && npm run build",
+    "deploy": "cd frontend && npm run build"
+  }
+}
