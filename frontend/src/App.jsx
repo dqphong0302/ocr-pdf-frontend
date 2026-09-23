@@ -48,9 +48,9 @@ function getOrCreateDeviceId() {
         ctx.fillStyle = '#f60'
         ctx.fillRect(125, 1, 62, 20)
         ctx.fillStyle = '#069'
-        ctx.fillText('SmartPDF OCR 🌟', 2, 15)
+        ctx.fillText('SmartPDF OCR', 2, 15)
         ctx.fillStyle = 'rgba(102, 204, 0, 0.7)'
-        ctx.fillText('SmartPDF OCR 🌟', 4, 17)
+        ctx.fillText('SmartPDF OCR', 4, 17)
         const str = canvas.toDataURL()
         let hash = 0
         for (let i = 0; i < str.length; i++) {
@@ -161,7 +161,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('smartpdf_theme') || localStorage.getItem('pdui_theme')
     if (saved) return saved
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return 'light'
   })
 
   useEffect(() => {
@@ -346,7 +346,7 @@ export default function App() {
         setStep(4)
         setShareUrl(window.location.href)
       } catch {
-        showToast('❌ Không tìm thấy kết quả OCR này hoặc link đã hết hạn.')
+        showToast('Không tìm thấy kết quả OCR này hoặc link đã hết hạn.')
       }
     }
 
@@ -360,19 +360,19 @@ export default function App() {
     localStorage.setItem('smartpdf_backend_url', trimmedUrl || DEFAULT_BACKEND_URL)
     setBackendUrl(trimmedUrl || DEFAULT_BACKEND_URL)
     setShowSettingsModal(false)
-    showToast('✅ Đã cập nhật địa chỉ Backend Server!')
+    showToast('Đã cập nhật địa chỉ Backend Server!')
   }
 
   // ── Step 1: Upload ────────────────────────────────────
   const handleUpload = useCallback(async (file) => {
     if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
-      showToast('⚠️ Vui lòng chọn file PDF (.pdf)')
+      showToast('Vui lòng chọn file PDF (.pdf)')
       return
     }
 
     if (remainingRuns <= 0) {
       setShowQuotaModal(true)
-      showToast('⚠️ Bạn đã dùng hết 5/5 lượt OCR miễn phí hôm nay. Vui lòng quay lại vào ngày mai.')
+      showToast('Bạn đã dùng hết 5/5 lượt OCR miễn phí hôm nay. Vui lòng quay lại vào ngày mai.')
       return
     }
 
@@ -413,12 +413,12 @@ export default function App() {
       setSelectedPages(initialSelection)
 
       if (allPages.length > MAX_PAGES_PER_JOB) {
-        showToast(`📄 Tài liệu có ${allPages.length} trang. Hệ thống đã tự động chọn 5 trang đầu tiên (Tối đa 5 trang/lần).`)
+        showToast(`Tài liệu có ${allPages.length} trang. Hệ thống đã tự động chọn 5 trang đầu tiên (Tối đa 5 trang/lần).`)
       }
 
       setStep(2)
     } catch (e) {
-      showToast('❌ Lỗi tải lên: ' + (e.message || 'Không thể kết nối máy chủ OCR'))
+      showToast('Lỗi tải lên: ' + (e.message || 'Không thể kết nối máy chủ OCR'))
     }
     setUploading(false)
   }, [getApiUrl, remainingRuns, showToast])
@@ -438,7 +438,7 @@ export default function App() {
         next.delete(num)
       } else {
         if (next.size >= MAX_PAGES_PER_JOB) {
-          showToast(`⚠️ Bạn chỉ có thể chọn tối đa ${MAX_PAGES_PER_JOB} trang mỗi lần OCR. Vui lòng bỏ chọn trang khác trước.`, 3000)
+          showToast(`Bạn chỉ có thể chọn tối đa ${MAX_PAGES_PER_JOB} trang mỗi lần OCR. Vui lòng bỏ chọn trang khác trước.`, 3000)
           return prev
         }
         next.add(num)
@@ -451,7 +451,7 @@ export default function App() {
     if (!analysis) return
     const pages = analysis.pages.slice(0, MAX_PAGES_PER_JOB).map(p => p.page_num)
     setSelectedPages(new Set(pages))
-    showToast(`✅ Đã chọn ${pages.length} trang đầu tiên`)
+    showToast(`Đã chọn ${pages.length} trang đầu tiên`)
   }
 
   const selectScanned = () => {
@@ -459,7 +459,7 @@ export default function App() {
     const scanned = analysis.pages.filter(p => p.classification !== 'digital').map(p => p.page_num)
     const clamped = scanned.slice(0, MAX_PAGES_PER_JOB)
     setSelectedPages(new Set(clamped))
-    showToast(`✅ Đã chọn ${clamped.length} trang scan`)
+    showToast(`Đã chọn ${clamped.length} trang scan`)
   }
 
   const selectAll = () => {
@@ -489,12 +489,12 @@ export default function App() {
 
     if (remainingRuns <= 0) {
       setShowQuotaModal(true)
-      showToast('⚠️ Bạn đã dùng hết 5 lượt OCR miễn phí hôm nay. Vui lòng quay lại vào ngày mai.')
+      showToast('Bạn đã dùng hết 5 lượt OCR miễn phí hôm nay. Vui lòng quay lại vào ngày mai.')
       return
     }
 
     if (selectedPages.size > MAX_PAGES_PER_JOB) {
-      showToast(`⚠️ Vui lòng chỉ chọn tối đa ${MAX_PAGES_PER_JOB} trang mỗi lần OCR.`)
+      showToast(`Vui lòng chỉ chọn tối đa ${MAX_PAGES_PER_JOB} trang mỗi lần OCR.`)
       return
     }
 
@@ -586,7 +586,7 @@ export default function App() {
       }, 3000)
 
     } catch (e) {
-      showToast('❌ Lỗi OCR: ' + e.message)
+      showToast('Lỗi OCR: ' + e.message)
       setProcessing(false)
       if (timerRef.current) clearInterval(timerRef.current)
       if (pollingRef.current) clearInterval(pollingRef.current)
@@ -634,9 +634,9 @@ export default function App() {
       const url = `${window.location.origin}${window.location.pathname}#/view/${job.job_id}`
       window.history.replaceState(null, '', `#/view/${job.job_id}`)
       setShareUrl(url)
-      showToast('🎉 OCR hoàn tất thành công!')
+      showToast('OCR hoàn tất thành công!')
     } else {
-      showToast('⚠️ Quá trình OCR hoàn thành.')
+      showToast('Quá trình OCR hoàn thành.')
     }
   }
 
@@ -652,7 +652,7 @@ export default function App() {
     if (!text) return
     navigator.clipboard.writeText(text)
     setCopied(true)
-    showToast('📋 Đã sao chép vào bộ nhớ tạm!')
+    showToast('Đã sao chép vào bộ nhớ tạm!')
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -708,9 +708,9 @@ export default function App() {
         credentials: 'include'
       })
       setDashboardJobs(prev => prev.filter(j => j.job_id !== jobId))
-      showToast('🗑 Đã xóa dự án thành công')
+      showToast('Đã xóa dự án thành công')
     } catch {
-      showToast('❌ Lỗi khi xóa dự án')
+      showToast('Lỗi khi xóa dự án')
     }
   }
 
@@ -793,7 +793,7 @@ export default function App() {
               onClick={() => setShowQuotaModal(true)}
               title="Nhấn để xem chi tiết hạn mức hôm nay (5 lượt/ngày, 5 trang/lần)"
             >
-              <span className="quota-icon">⚡</span>
+              <span className="quota-icon"><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
               <span><strong>{remainingRuns}/{MAX_DAILY_RUNS}</strong> lượt</span>
             </button>
 
@@ -801,11 +801,11 @@ export default function App() {
             {job && (
               <>
                 <div className="header-stat hide-mobile" title={job.filename}>
-                  <span className="icon">📁</span>
+                  <span className="icon"></span>
                   <span className="stat-truncate">{job.filename}</span>
                 </div>
                 <div className="header-stat hide-mobile">
-                  <span className="icon">📃</span>
+                  <span className="icon"></span>
                   <span>{analysis?.total_pages || selectedPages.size} trang</span>
                 </div>
               </>
@@ -813,18 +813,20 @@ export default function App() {
 
             {/* History */}
             <button type="button" className="btn-theme" onClick={loadDashboard} title="Lịch sử dự án OCR">
-              <span>📋</span>
+              <span><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
               <span className="hide-mobile">Lịch sử</span>
             </button>
 
             {/* Settings */}
             <button type="button" className="btn-theme" onClick={() => setShowSettingsModal(true)} title="Cài đặt kết nối backend">
-              <span>⚙️</span>
+              <span><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
             </button>
 
             {/* Theme Toggle (Standard PhongDang UI) */}
             <button type="button" className="btn-theme" onClick={toggleTheme} title="Chuyển chế độ Sáng / Tối">
-              <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
+              {theme === 'dark'
+                ? <svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                : <svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>}
               <span className="hide-mobile">{theme === 'dark' ? 'Sáng' : 'Tối'}</span>
             </button>
           </div>
@@ -847,7 +849,7 @@ export default function App() {
           <div className="dashboard-container">
             <div className="dashboard-header">
               <div>
-                <h2>📚 Lịch sử & Dự án OCR</h2>
+                <h2>Lịch sử & Dự án OCR</h2>
                 <p className="dashboard-sub">Danh sách các tài liệu đã được xử lý và lưu trữ trên máy chủ</p>
               </div>
               <div className="dashboard-actions">
@@ -855,7 +857,7 @@ export default function App() {
                   ← Quay lại
                 </button>
                 <button className="btn primary" onClick={resetAll}>
-                  ➕ Tải file mới
+                  Tải file mới
                 </button>
               </div>
             </div>
@@ -867,7 +869,7 @@ export default function App() {
               </div>
             ) : dashboardJobs.length === 0 ? (
               <div className="state-empty">
-                <div className="empty-icon">📭</div>
+                <div className="empty-icon"></div>
                 <h3>Chưa có tài liệu nào</h3>
                 <p>Hãy tải lên tài liệu PDF đầu tiên để bắt đầu trích xuất OCR chất lượng cao.</p>
                 <button className="btn primary" onClick={resetAll} style={{ marginTop: 16 }}>
@@ -879,32 +881,32 @@ export default function App() {
                 {dashboardJobs.map(j => (
                   <div key={j.job_id} className="dashboard-card glass-card">
                     <div className="dashboard-card-header">
-                      <span className="dashboard-filename" title={j.filename}>📄 {j.filename}</span>
+                      <span className="dashboard-filename" title={j.filename}>{j.filename}</span>
                       <span className={`badge ${j.status === 'completed' ? 'success' : j.status === 'processing' ? 'warning' : j.status === 'failed' ? 'error' : ''}`}>
-                        {j.status === 'completed' ? '✅ Hoàn thành' : j.status === 'processing' ? '⏳ Đang chạy' : j.status === 'failed' ? '❌ Lỗi' : '⏸ Chờ'}
+                        {j.status === 'completed' ? 'Hoàn thành' : j.status === 'processing' ? '⏳ Đang chạy' : j.status === 'failed' ? 'Lỗi' : '⏸ Chờ'}
                       </span>
                     </div>
                     <div className="dashboard-card-meta">
-                      <span>📃 {j.total_pages || 0} trang</span>
+                      <span>{j.total_pages || 0} trang</span>
                       {j.elapsed_time > 0 && <span>⏱ {j.elapsed_time}s</span>}
-                      <span>📅 {formatTime(j.created_at)}</span>
+                      <span>{formatTime(j.created_at)}</span>
                     </div>
                     {j.summary && j.status === 'completed' && (
                       <div className="dashboard-card-summary">
-                        {j.summary.methods?.digital > 0 && <span className="method-chip digital">💻 {j.summary.methods.digital} digital</span>}
-                        {j.summary.methods?.tesseract > 0 && <span className="method-chip tess">🔤 {j.summary.methods.tesseract} OCR</span>}
-                        {j.summary.methods?.vision > 0 && <span className="method-chip vision">🤖 {j.summary.methods.vision} Vision AI</span>}
-                        {j.summary.avg_confidence > 0 && <span className="method-chip conf">🎯 {j.summary.avg_confidence}%</span>}
+                        {j.summary.methods?.digital > 0 && <span className="method-chip digital">{j.summary.methods.digital} digital</span>}
+                        {j.summary.methods?.tesseract > 0 && <span className="method-chip tess">{j.summary.methods.tesseract} OCR</span>}
+                        {j.summary.methods?.vision > 0 && <span className="method-chip vision">{j.summary.methods.vision} Vision AI</span>}
+                        {j.summary.avg_confidence > 0 && <span className="method-chip conf">{j.summary.avg_confidence}%</span>}
                       </div>
                     )}
                     <div className="dashboard-card-actions">
                       {j.status === 'completed' && (
                         <button className="btn primary small" onClick={() => { window.location.hash = `#/view/${j.job_id}` }}>
-                          👁 Xem kết quả
+                          Xem kết quả
                         </button>
                       )}
                       <button className="btn ghost small" onClick={() => deleteJob(j.job_id)}>
-                        🗑 Xóa
+                        Xóa
                       </button>
                     </div>
                   </div>
@@ -938,7 +940,7 @@ export default function App() {
             {step === 1 && (
               <div className="upload-step-container">
                 <div className="hero-banner">
-                  <span className="hero-tag">⚡ Intelligent PDF OCR</span>
+                  <span className="hero-tag">Intelligent PDF OCR</span>
                   <h2>Trích xuất Văn bản & Dữ liệu từ PDF</h2>
                   <p className="hero-desc">
                     Tự động nhận diện Digital Text, Tesseract OCR Tiếng Việt và Vision AI. Hỗ trợ xuất Markdown, Word, TXT, HTML & JSON.
@@ -953,17 +955,17 @@ export default function App() {
                   onDrop={onDrop}
                 >
                   <div className="upload-icon-wrapper">
-                    {uploading ? <span className="spinner spinner-xl" /> : <span className="upload-cloud-icon">📄</span>}
+                    {uploading ? <span className="spinner spinner-xl" /> : <span className="upload-cloud-icon"><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></span>}
                   </div>
                   <h3>{uploading ? 'Đang tải & phân tích PDF...' : 'Kéo thả file PDF vào đây hoặc bấm để chọn'}</h3>
                   <p className="upload-subtext">Hỗ trợ PDF tối đa 50MB · Xử lý tự động phân loại trang số và trang scan</p>
                   
                   <div className="free-tier-pill-box">
                     <div className="free-feature">
-                      <span className="check">✓</span> Cho phép tối đa <strong>5 trang / lần OCR</strong>
+                      <span className="check"></span> Cho phép tối đa <strong>5 trang / lần OCR</strong>
                     </div>
                     <div className="free-feature">
-                      <span className="check">✓</span> Hạn mức <strong>5 lượt chạy / ngày</strong>
+                      <span className="check"></span> Hạn mức <strong>5 lượt chạy / ngày</strong>
                     </div>
                   </div>
 
@@ -979,7 +981,7 @@ export default function App() {
                 {/* Daily Quota Strip */}
                 <div className="quota-info-strip">
                   <div className="quota-strip-content">
-                    <span className="quota-strip-icon">⚡</span>
+                    <span className="quota-strip-icon"><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
                     <div>
                       <strong>Hạn mức hôm nay:</strong> Còn lại {remainingRuns}/{MAX_DAILY_RUNS} lượt OCR miễn phí.
                       {remainingRuns === 0 && (
@@ -1019,7 +1021,7 @@ export default function App() {
                 {/* 5-page notice if file > 5 pages */}
                 {analysis.total_pages > MAX_PAGES_PER_JOB && (
                   <div className="notice-banner-free">
-                    <span className="notice-icon">💡</span>
+                    <span className="notice-icon"></span>
                     <span>
                       Tài liệu có <strong>{analysis.total_pages} trang</strong>. Hệ thống cho phép chọn tối đa <strong>5 trang mỗi lần</strong>. Vui lòng chọn 5 trang cần xử lý.
                     </span>
@@ -1045,9 +1047,9 @@ export default function App() {
                         onChange={(e) => setForceMethod(e.target.value)}
                         className="custom-select"
                       >
-                        <option value="auto">🤖 Auto (Định tuyến thông minh)</option>
-                        <option value="tesseract">📝 Tesseract OCR (Nhanh & Tối ưu)</option>
-                        <option value="vision">👁 Vision AI (Chính xác cao GPT-5.4)</option>
+                        <option value="auto">Auto (Định tuyến thông minh)</option>
+                        <option value="tesseract">Tesseract OCR (Nhanh & Tối ưu)</option>
+                        <option value="vision">Vision AI (Chính xác cao GPT-5.4)</option>
                       </select>
                     </div>
 
@@ -1057,7 +1059,7 @@ export default function App() {
                         checked={extractImages}
                         onChange={(e) => setExtractImages(e.target.checked)}
                       />
-                      <span>🖼️ Trích xuất ảnh</span>
+                      <span>Trích xuất ảnh</span>
                     </label>
 
                     {/* Selected Count Indicator */}
@@ -1117,7 +1119,7 @@ export default function App() {
                   <div className="progress-header">
                     <div className="progress-title-block">
                       <div className="progress-icon-ring">
-                        {processing ? <span className="spinner spinner-lg" /> : '✅'}
+                        {processing ? <span className="spinner spinner-lg" /> : <svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>}
                       </div>
                       <div>
                         <h3>{processing ? 'Đang xử lý OCR...' : 'Đã hoàn tất xử lý!'}</h3>
@@ -1128,7 +1130,7 @@ export default function App() {
                     </div>
                     <div className="progress-metrics">
                       <span className="metric-pill">⏱ {elapsed}s</span>
-                      <span className="metric-pill">📄 {completedCount}/{totalCount} trang</span>
+                      <span className="metric-pill">{completedCount}/{totalCount} trang</span>
                       <span className="metric-pill percent">{progressPercent}%</span>
                     </div>
                   </div>
@@ -1142,11 +1144,11 @@ export default function App() {
 
                   {summary && (
                     <div className="progress-summary-chips">
-                      <span className="chip digital">🟢 {summary.methods?.digital || 0} Digital Text</span>
-                      <span className="chip tess">🟡 {summary.methods?.tesseract || 0} Tesseract OCR</span>
-                      <span className="chip vision">🔵 {summary.methods?.vision || 0} Vision AI</span>
+                      <span className="chip digital">{summary.methods?.digital || 0} Digital Text</span>
+                      <span className="chip tess">{summary.methods?.tesseract || 0} Tesseract OCR</span>
+                      <span className="chip vision">{summary.methods?.vision || 0} Vision AI</span>
                       {summary.avg_confidence > 0 && (
-                        <span className="chip conf">🎯 Độ tin cậy TB: {summary.avg_confidence}%</span>
+                        <span className="chip conf">Độ tin cậy TB: {summary.avg_confidence}%</span>
                       )}
                     </div>
                   )}
@@ -1167,8 +1169,8 @@ export default function App() {
                           />
                           <div className="proc-overlay">
                             {status === 'processing' && <span className="spinner spinner-lg" />}
-                            {status === 'completed' && <span className="check-done">✅</span>}
-                            {status === 'failed' && <span className="error-mark">❌</span>}
+                            {status === 'completed' && <span className="check-done"></span>}
+                            {status === 'failed' && <span className="error-mark"></span>}
                           </div>
                         </div>
                         <div className="proc-footer">
@@ -1224,13 +1226,13 @@ export default function App() {
                     <div className="page-meta-tags">
                       {currentResult.method && (
                         <span className={`tag-method ${currentResult.method}`}>
-                          {currentResult.method === 'digital' ? '💻 Digital' :
-                           currentResult.method === 'tesseract' ? '📝 Tesseract OCR' : '🤖 Vision AI'}
+                          {currentResult.method === 'digital' ? 'Digital' :
+                           currentResult.method === 'tesseract' ? 'Tesseract OCR' : 'Vision AI'}
                         </span>
                       )}
                       {currentResult.confidence > 0 && (
                         <span className={`tag-confidence ${currentResult.confidence >= 85 ? 'high' : 'medium'}`}>
-                          🎯 {currentResult.confidence}%
+                          {currentResult.confidence}%
                         </span>
                       )}
                       {currentResult.time_taken > 0 && (
@@ -1256,7 +1258,7 @@ export default function App() {
                   <div className="results-actions">
                     {currentResult?.text && (
                       <button className="btn secondary small" onClick={() => copyText(currentResult.text)} title="Sao chép trang này">
-                        📋 Copy trang này
+                        Copy trang này
                       </button>
                     )}
                     <button 
@@ -1270,35 +1272,35 @@ export default function App() {
                       }}
                       title="Sao chép toàn bộ văn bản"
                     >
-                      📋 Copy tất cả ({resultPages.length} trang)
+                      Copy tất cả ({resultPages.length} trang)
                     </button>
 
                     {/* Multi-format Downloads */}
                     <button className="btn-export" onClick={() => download('markdown')} title="Tải file Markdown (.md)">
-                      📥 Markdown
+                      Markdown
                     </button>
                     <button className="btn-export" onClick={() => download('docx')} title="Tải file Word (.docx)">
-                      📥 Word
+                      Word
                     </button>
                     <button className="btn-export" onClick={() => download('html')} title="Tải file HTML độc lập (.html)">
-                      🌐 HTML
+                      HTML
                     </button>
                     <button className="btn-export" onClick={() => download('txt')} title="Tải file Text (.txt)">
-                      📥 TXT
+                      TXT
                     </button>
                     <button className="btn-export" onClick={() => download('zip')} title="Tải gói đầy đủ ZIP (ảnh + text)">
-                      📦 ZIP
+                      ZIP
                     </button>
 
                     {shareUrl && (
                       <button className="btn secondary small" onClick={() => copyText(shareUrl)} title="Sao chép liên kết chia sẻ">
-                        🔗 Chia sẻ
+                        Chia sẻ
                       </button>
                     )}
 
                     {!isSharedView && (
                       <button className="btn ghost small" onClick={() => setStep(2)} title="Chọn lại các trang khác">
-                        ↩ Chọn lại
+                        Chọn lại
                       </button>
                     )}
                   </div>
@@ -1336,14 +1338,14 @@ export default function App() {
                     {/* Left: Original Page Image */}
                     <div className="viewer-panel image-panel glass-card">
                       <div className="panel-header">
-                        <h4>📄 Trang gốc {previewPage || '-'}</h4>
+                        <h4>Trang gốc {previewPage || '-'}</h4>
                         {previewPage && (
                           <button 
                             className="btn-zoom"
                             onClick={() => setLightboxUrl(getApiUrl(`/api/thumbnail/${job.job_id}/${previewPage}?width=1600`))}
                             title="Phóng to ảnh"
                           >
-                            🔍 Phóng to
+                            Phóng to
                           </button>
                         )}
                       </div>
@@ -1395,9 +1397,7 @@ export default function App() {
                           </button>
                         </div>
                         {currentResult?.text && (
-                          <button className="btn-copy-icon" onClick={() => copyText(currentResult.text)} title="Sao chép nội dung">
-                            📋
-                          </button>
+                          <button className="btn-copy-icon" onClick={() => copyText(currentResult.text)} title="Sao chép nội dung"><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
                         )}
                       </div>
 
@@ -1438,14 +1438,14 @@ export default function App() {
 
                 {/* Bottom Summary Bar */}
                 <div className="results-bottom-bar glass-card">
-                  <span>✅ Đã xử lý {resultPages.length} trang</span>
+                  <span>Đã xử lý {resultPages.length} trang</span>
                   {summary && (
                     <span>
-                      · 🟢 {summary.methods?.digital || 0} Digital · 🟡 {summary.methods?.tesseract || 0} Tesseract · 🔵 {summary.methods?.vision || 0} Vision AI
+                      · {summary.methods?.digital || 0} Digital · {summary.methods?.tesseract || 0} Tesseract · {summary.methods?.vision || 0} Vision AI
                     </span>
                   )}
-                  {elapsed > 0 && <span>· ⏱ Thời gian: {elapsed}s</span>}
-                  {summary?.avg_confidence > 0 && <span>· 🎯 Độ tin cậy TB: {summary.avg_confidence}%</span>}
+                  {elapsed > 0 && <span>· Thời gian: {elapsed}s</span>}
+                  {summary?.avg_confidence > 0 && <span>· Độ tin cậy TB: {summary.avg_confidence}%</span>}
                 </div>
               </div>
             )}
@@ -1466,17 +1466,17 @@ export default function App() {
             <div className="modal-backdrop" onClick={() => setShowQuotaModal(false)}>
               <div className="modal-card glass-card" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
-                  <h3>⚡ Hạn Mức Sử Dụng OCR</h3>
+                  <h3>Hạn Mức Sử Dụng OCR</h3>
                   <button className="modal-close" onClick={() => setShowQuotaModal(false)}>&times;</button>
                 </div>
                 <div className="modal-body">
                   <div className="quota-single-card">
                     <h4>Quy định Hạn mức</h4>
                     <ul className="tier-features">
-                      <li>📄 Tối đa <strong>5 trang</strong> cho mỗi lần chạy OCR</li>
-                      <li>⚡ Tối đa <strong>5 lượt chạy</strong> mỗi ngày</li>
-                      <li>🤖 Tự động nhận diện Digital Text, Tesseract OCR và Vision AI</li>
-                      <li>📥 Tải xuống đầy đủ định dạng: Markdown (.md), Word (.docx), TXT, HTML & ZIP</li>
+                      <li>Tối đa <strong>5 trang</strong> cho mỗi lần chạy OCR</li>
+                      <li>Tối đa <strong>5 lượt chạy</strong> mỗi ngày</li>
+                      <li>Tự động nhận diện Digital Text, Tesseract OCR và Vision AI</li>
+                      <li>Tải xuống đầy đủ định dạng: Markdown (.md), Word (.docx), TXT, HTML & ZIP</li>
                     </ul>
                     <div className="tier-usage-box" style={{ marginTop: 16 }}>
                       <div>Hôm nay đã dùng: <strong>{quota.used}/5</strong> lượt</div>
@@ -1488,11 +1488,11 @@ export default function App() {
                   {/* Quota Usage History Today */}
                   {quota.history && quota.history.length > 0 && (
                     <div className="quota-history-section">
-                      <h5>📋 Lịch sử chạy hôm nay:</h5>
+                      <h5>Lịch sử chạy hôm nay:</h5>
                       <div className="quota-history-list">
                         {quota.history.map((h, i) => (
                           <div key={i} className="quota-history-item">
-                            <span className="q-file">📄 {h.filename}</span>
+                            <span className="q-file">{h.filename}</span>
                             <span className="q-pages">{h.pages} trang</span>
                             <span className="q-time">{new Date(h.timestamp).toLocaleTimeString('vi-VN')}</span>
                           </div>
@@ -1510,12 +1510,12 @@ export default function App() {
             <div className="modal-backdrop" onClick={() => setShowSettingsModal(false)}>
               <div className="modal-card glass-card" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
-                  <h3>⚙️ Cài Đặt Kết Nối Máy Chủ</h3>
+                  <h3>Cài Đặt Kết Nối Máy Chủ</h3>
                   <button className="modal-close" onClick={() => setShowSettingsModal(false)}>&times;</button>
                 </div>
                 <div className="modal-body">
                   <div className="form-group">
-                    <label>🌐 Địa chỉ Backend Server</label>
+                    <label>Địa chỉ Backend Server</label>
                     <input
                       type="text"
                       value={customBackendInput}
@@ -1531,7 +1531,7 @@ export default function App() {
                     <div className="test-row">
                       <span>Trạng thái kết nối:</span>
                       <span className={`status-text ${backendHealth.status}`}>
-                        {backendHealth.status === 'online' ? `🟢 Online (${backendHealth.ping}ms)` : '🔴 Offline / Lỗi'}
+                        {backendHealth.status === 'online' ? `Online (${backendHealth.ping}ms)` : 'Offline / Lỗi'}
                       </span>
                     </div>
                     <button className="btn secondary small" onClick={checkHealth}>
