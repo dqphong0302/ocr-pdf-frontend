@@ -1,20 +1,7 @@
-import { cp, mkdir, readdir, rm } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import path from 'node:path'
-
-const frontendRoot = fileURLToPath(new URL('..', import.meta.url))
-const distRoot = path.join(frontendRoot, 'dist')
-const deployRoot = path.dirname(frontendRoot)
-const sourceAssets = path.join(distRoot, 'assets')
-const targetAssets = path.join(deployRoot, 'assets')
-
-await rm(targetAssets, { recursive: true, force: true })
-await mkdir(targetAssets, { recursive: true })
-await cp(sourceAssets, targetAssets, { recursive: true })
-
-for (const name of await readdir(distRoot)) {
-  if (name === 'assets') continue
-  await cp(path.join(distRoot, name), path.join(deployRoot, name), { recursive: true })
-}
-
-console.log(`Deployed ${distRoot} -> ${deployRoot}`)
+// Compatibility entry point: build assets for the canonical Hono Worker from the project root.
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const result = spawnSync('pnpm', ['build'], { cwd: root, stdio: 'inherit' });
+if (result.error) throw result.error;
+process.exitCode = result.status ?? 1;

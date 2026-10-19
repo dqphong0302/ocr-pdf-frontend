@@ -1,8 +1,8 @@
-# Smart PDF OCR — Frontend (Cloudflare Pages)
+# Smart PDF OCR — Frontend (Hono + Cloudflare Workers)
 
 > UI nền tảng: **PhongDang UI (PDUI) v1.0.0** · profile `tool` · adapter tại `frontend/src/vendor/`.
 
-Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, được xây dựng để triển khai tĩnh 100% trên **Cloudflare Pages** (tại `https://phongdang.io.vn/smartpdf` hoặc domain tùy chỉnh).
+Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, được xây dựng để triển khai frontend trên **Cloudflare Workers Static Assets**, với Hono cho lớp HTTP (tại `https://phongdang.io.vn/smartpdf` hoặc domain tùy chỉnh).
 
 Ứng dụng kết nối trực tiếp tới Backend OCR trên Home Server thông qua Cloudflare Tunnel (`https://smartpdf.phongdang.io.vn`).
 
@@ -11,7 +11,7 @@ Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, �
 ## 🌟 Tính Năng Ứng Dụng
 
 - **Triển khai tĩnh không cần Node server**: Chỉ gồm `index.html` và thư mục `assets/` tĩnh, tải siêu nhanh trên Cloudflare CDN.
-- **Tương thích hoàn toàn Cloudflare Pages**: Sử dụng đường dẫn tương đối (`base: './'`), hoạt động mượt mà ở mọi cấp đường dẫn (`/smartpdf` hoặc root domain).
+- **Cloudflare Workers Static Assets**: Sử dụng đường dẫn tương đối (`base: './'`), hoạt động mượt mà ở mọi cấp đường dẫn (`/smartpdf` hoặc root domain).
 - **Kết nối Backend Server**: Mặc định kết nối tới `https://smartpdf.phongdang.io.vn` (có bảng Cài đặt ⚙️ cho phép đổi API URL & kiểm tra Ping latency).
 - **Real-time Updates**: Tự động kết nối WebSocket (`wss://...`) với cơ chế **HTTP Polling dự phòng tự động** đảm bảo không bị gián đoạn.
 - **Đa định dạng xuất file**: Tải về 1-click các định dạng **Markdown (.md)**, **Word (.docx)**, **Văn bản thuần (.txt)**, **HTML**, **JSON** và gói **ZIP**.
@@ -30,14 +30,14 @@ Frontend ứng dụng số hóa và trích xuất tài liệu PDF thông minh, �
 
 ```text
 smartpdf/
-├── index.html        # Entrypoint tĩnh phục vụ trực tiếp trên Cloudflare Pages
-├── assets/           # CSS & JS bundles tĩnh
-├── frontend/         # Mã nguồn React 19 + Vite (dành cho phát triển & build)
-│   ├── src/
-│   │   ├── App.jsx   # Logic giao diện & Quota 5 trang / 5 lần/ngày
-│   │   ├── index.css # Glassmorphism Dark mode UI
-│   │   ├── vendor/   # PDUI được đồng bộ tự động, không sửa trực tiếp
-│   │   └── main.jsx
+├── worker/index.mjs   # Hono edge Worker, health tại /_health
+├── wrangler.jsonc     # Cấu hình deploy duy nhất
+├── package.json       # Lệnh build/dev/deploy tại root
+├── pnpm-lock.yaml     # Lockfile chung cho frontend và Worker
+├── frontend/
+│   ├── src/           # React UI, gọi backend OCR ngoài
+│   ├── public/        # Static headers và tài nguyên
+│   ├── dist/          # Output build, Workers Assets phục vụ trực tiếp
 │   ├── package.json
 │   └── vite.config.js
 └── README.md
@@ -48,15 +48,40 @@ smartpdf/
 ## 🚀 Hướng Dẫn Phát Triển & Build
 
 ```bash
-# 1. Đi vào thư mục frontend
-cd frontend
+# 1. Tại thư mục smartpdf (root project)
 
 # 2. Cài đặt thư viện
 pnpm install
 
 # 3. Chạy dev server
-pnpm run dev
+pnpm dev
 
-# 4. Build và tự động đồng bộ ra thư mục tĩnh Cloudflare Pages
-pnpm run build:deploy
+# 4. Build frontend vào frontend/dist/
+pnpm build
+
+# 5. Chạy thử Hono và assets cục bộ
+pnpm dev:worker
+
+# 6. Deploy khi sẵn sàng
+pnpm run deploy
 ```
+
+
+## Hono trên Cloudflare Workers
+
+Worker HTTP dùng Hono tại `worker/index.mjs`. File tĩnh được Cloudflare phục vụ
+trực tiếp; chỉ đường dẫn động mới chạy Worker. Mỗi project deploy độc lập.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm dev:worker     # thử Worker và assets trên máy
+pnpm check:worker   # bundle thử, không publish
+pnpm run deploy         # Wrangler tự build một lần trước khi deploy
+```
+
+Health của Worker: `/_health`. Giữ `pnpm dev` cho workflow frontend hiện có.
+Cấu hình domains và bindings nằm trong `wrangler.jsonc`; secrets dùng
+`pnpm exec wrangler secret put TEN_SECRET`, không đưa vào file assets.
+
+Đây là migration frontend/edge. Dịch vụ OCR ngoài tại `https://smartpdf.phongdang.io.vn` vẫn được frontend gọi như trước; mã nguồn backend OCR không có trong repo này. `/_health` chỉ kiểm tra frontend Worker, không kiểm tra OCR. Cấu hình frontend Wrangler dùng chung file tại root.

@@ -25,3 +25,10 @@ pnpm-debug.log*
 .vscode/
 *.swp
 *.swo
+
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example

@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:deploy": "vite build && node scripts/deploy.mjs",
-    "preview": "vite preview"
+    "build:deploy": "pnpm --dir .. build",
+    "preview": "vite preview",
+    "deploy": "pnpm --dir .. run deploy",
+    "dev:worker": "pnpm --dir .. dev:worker",
+    "check:worker": "pnpm --dir .. check:worker"
   },
   "dependencies": {
     "dompurify": "^3.4.13",
@@ -20,5 +23,6 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
     "vite": "^8.2.0"
-  }
+  },
+  "packageManager": "pnpm@11.0.9"
 }

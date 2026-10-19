@@ -4,7 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "cd frontend && npm run build",
-    "deploy": "cd frontend && npm run build"
+    "build": "pnpm --dir frontend build",
+    "deploy": "wrangler deploy",
+    "dev": "pnpm --dir frontend dev",
+    "preview": "pnpm --dir frontend preview",
+    "dev:worker": "wrangler dev",
+    "check:worker": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "hono": "^4.13.13"
+  },
+  "devDependencies": {
+    "wrangler": "^4.151.1"
+  },
+  "packageManager": "pnpm@11.0.9",
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
