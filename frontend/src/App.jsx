@@ -3,7 +3,8 @@ import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 // ── Configuration ─────────────────────────────────────
-const DEFAULT_BACKEND_URL = 'https://smartpdf.phongdang.io.vn'
+const LEGACY_BACKEND_URL = 'https://smartpdf.phongdang.io.vn'
+const DEFAULT_BACKEND_URL = window.location.origin
 const MAX_PAGES_PER_JOB = 5
 const MAX_DAILY_RUNS = 5
 
@@ -146,9 +147,15 @@ function formatTimeUntilMidnight() {
 export default function App() {
   // ── Backend Config ────────────────────────────────────
   const [backendUrl, setBackendUrl] = useState(() => {
-    return localStorage.getItem('smartpdf_backend_url') || DEFAULT_BACKEND_URL
+    const saved = localStorage.getItem('smartpdf_backend_url')
+    return !saved || saved === LEGACY_BACKEND_URL ? DEFAULT_BACKEND_URL : saved
   })
   const [backendHealth, setBackendHealth] = useState({ status: 'checking', ping: null })
+  const [session, setSession] = useState({ checking: true, username: null })
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const usesDefaultBackend = backendUrl.replace(/\/+$/, '') === DEFAULT_BACKEND_URL
+  const canUseOcr = !usesDefaultBackend || Boolean(session.username)
   const [showQuotaModal, setShowQuotaModal] = useState(false)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
 
@@ -237,16 +244,20 @@ export default function App() {
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       })
-      if (res.ok) {
+      if (res.ok && (await res.json()).status === 'ok') {
         setBackendHealth({ status: 'online', ping: Date.now() - start })
+        if (!canUseOcr) return
         // Sync server-side device quota
         try {
           const qRes = await fetch(getApiUrl('/api/quota/status'), {
             headers: getHeaders(),
             signal: AbortSignal.timeout(5000),
             cache: 'no-store',
+            credentials: 'include',
           })
-          if (qRes.ok) {
+          if (qRes.status === 401 && usesDefaultBackend) {
+            setSession({ checking: false, username: null })
+          } else if (qRes.ok) {
             const serverQuota = await qRes.json()
             if (serverQuota && typeof serverQuota.used === 'number') {
               setQuota(prev => {
@@ -267,13 +278,30 @@ export default function App() {
       console.warn('Backend ping failed:', err)
       setBackendHealth({ status: 'offline', ping: null })
     }
-  }, [getApiUrl, getHeaders])
+  }, [getApiUrl, getHeaders, canUseOcr, usesDefaultBackend])
 
   useEffect(() => {
     checkHealth()
     const interval = setInterval(checkHealth, 30000)
     return () => clearInterval(interval)
   }, [checkHealth])
+
+  useEffect(() => {
+    if (!usesDefaultBackend) return
+    const controller = new AbortController()
+    fetch('/api/auth/check', {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+      cache: 'no-store',
+    }).then(async (response) => {
+      const data = response.ok ? await response.json() : null
+      if (!controller.signal.aborted) {
+        setSession({ checking: false, username: data?.username || null })
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setSession({ checking: false, username: null })
+    })
+    return () => controller.abort()
+  }, [usesDefaultBackend])
 
   // ── Countdown Timer for Daily Quota Reset ──────────────
   useEffect(() => {
@@ -295,6 +323,7 @@ export default function App() {
 
   // ── Hash routing (Dashboard & Shared View) ────────────
   useEffect(() => {
+    if (!canUseOcr) return
     const loadFromHash = async () => {
       const hash = window.location.hash
 
@@ -353,7 +382,7 @@ export default function App() {
     loadFromHash()
     window.addEventListener('hashchange', loadFromHash)
     return () => window.removeEventListener('hashchange', loadFromHash)
-  }, [getApiUrl, showToast])
+  }, [getApiUrl, showToast, canUseOcr])
 
   const handleSaveSettings = () => {
     const trimmedUrl = customBackendInput.trim().replace(/\/+$/, '')
@@ -365,6 +394,7 @@ export default function App() {
 
   // ── Step 1: Upload ────────────────────────────────────
   const handleUpload = useCallback(async (file) => {
+    if (!canUseOcr) return
     if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
       showToast('Vui lòng chọn file PDF (.pdf)')
       return
@@ -395,6 +425,11 @@ export default function App() {
       })
 
       if (!res.ok) {
+        if (res.status === 401 && usesDefaultBackend) {
+          setSession({ checking: false, username: null })
+          showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+          return
+        }
         let msg = `Tải lên thất bại (${res.status})`
         try {
           const d = await res.json()
@@ -421,7 +456,7 @@ export default function App() {
       showToast('Lỗi tải lên: ' + (e.message || 'Không thể kết nối máy chủ OCR'))
     }
     setUploading(false)
-  }, [getApiUrl, remainingRuns, showToast])
+  }, [getApiUrl, getHeaders, remainingRuns, showToast, canUseOcr, usesDefaultBackend])
 
   const onDrop = useCallback((e) => {
     e.preventDefault()
@@ -699,6 +734,57 @@ export default function App() {
     window.location.hash = '#/dashboard'
   }
 
+  const signIn = async (event) => {
+    event.preventDefault()
+    setAuthBusy(true)
+    setAuthError('')
+    const form = new FormData(event.currentTarget)
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: form.get('username'), password: form.get('password') }),
+        signal: AbortSignal.timeout(10000),
+      })
+      if (response.status === 401) {
+        setAuthError('Sai tên đăng nhập hoặc mật khẩu.')
+        return
+      }
+      if (response.status === 429) {
+        setAuthError('Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.')
+        return
+      }
+      if (!response.ok) throw new Error('Login request failed')
+      const data = await response.json()
+      if (!data.username) throw new Error('Login response missing username')
+      if (job) resetAll()
+      setDashboardJobs([])
+      setSession({ checking: false, username: data.username })
+    } catch {
+      setAuthError('Không thể đăng nhập lúc này. Vui lòng thử lại.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const signOut = async () => {
+    setAuthBusy(true)
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        signal: AbortSignal.timeout(10000),
+      })
+      if (!response.ok) throw new Error('Logout request failed')
+      setSession({ checking: false, username: null })
+      setDashboardJobs([])
+      resetAll()
+    } catch {
+      showToast('Không thể đăng xuất lúc này. Vui lòng thử lại.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
   const deleteJob = async (jobId) => {
     if (!confirm('Bạn có chắc muốn xóa dự án OCR này?')) return
     try {
@@ -787,7 +873,7 @@ export default function App() {
             </button>
 
             {/* Daily Quota Badge */}
-            <button 
+            {canUseOcr && <button
               type="button"
               className={`btn-theme quota-pill free ${remainingRuns === 0 ? 'empty' : remainingRuns <= 2 ? 'low' : ''}`}
               onClick={() => setShowQuotaModal(true)}
@@ -795,10 +881,10 @@ export default function App() {
             >
               <span className="quota-icon"><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
               <span><strong>{remainingRuns}/{MAX_DAILY_RUNS}</strong> lượt</span>
-            </button>
+            </button>}
 
             {/* Active Job Stats */}
-            {job && (
+            {canUseOcr && job && (
               <>
                 <div className="header-stat hide-mobile" title={job.filename}>
                   <span className="icon"></span>
@@ -812,10 +898,15 @@ export default function App() {
             )}
 
             {/* History */}
-            <button type="button" className="btn-theme" onClick={loadDashboard} title="Lịch sử dự án OCR">
+            {canUseOcr && <button type="button" className="btn-theme" onClick={loadDashboard} title="Lịch sử dự án OCR">
               <span><svg className="pd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
               <span className="hide-mobile">Lịch sử</span>
-            </button>
+            </button>}
+            {usesDefaultBackend && session.username && (
+              <button type="button" className="btn-theme" onClick={signOut} disabled={authBusy || uploading || processing}>
+                Đăng xuất
+              </button>
+            )}
 
             {/* Settings */}
             <button type="button" className="btn-theme" onClick={() => setShowSettingsModal(true)} title="Cài đặt kết nối backend">
@@ -844,7 +935,29 @@ export default function App() {
       <main id="main-content" className="smartpdf-main pd-main">
         <h1 className="pd-sr-only">Smart PDF OCR</h1>
         {/* ── Dashboard Mode (#/dashboard) ─────────────── */}
-        {showDashboard ? (
+        {!canUseOcr ? (
+          <section className="modal-card auth-card" aria-labelledby="auth-title">
+            <div className="modal-header"><h3 id="auth-title">Đăng nhập Smart PDF OCR</h3></div>
+            {session.checking ? (
+              <p className="modal-body" role="status">Đang kiểm tra phiên đăng nhập…</p>
+            ) : (
+              <form className="modal-body" onSubmit={signIn}>
+                <div className="form-group">
+                  <label htmlFor="auth-username">Tên đăng nhập</label>
+                  <input id="auth-username" name="username" autoComplete="username" required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="auth-password">Mật khẩu</label>
+                  <input id="auth-password" name="password" type="password" autoComplete="current-password" required />
+                </div>
+                {authError && <p className="auth-error" role="alert">{authError}</p>}
+                <button type="submit" className="btn primary" disabled={authBusy}>
+                  {authBusy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+                </button>
+              </form>
+            )}
+          </section>
+        ) : showDashboard ? (
         <div className="main-content">
           <div className="dashboard-container">
             <div className="dashboard-header">
@@ -1505,6 +1618,9 @@ export default function App() {
             </div>
           )}
 
+        </>
+        )}
+
           {/* ── Settings Modal ───────────────────────── */}
           {showSettingsModal && (
             <div className="modal-backdrop" onClick={() => setShowSettingsModal(false)}>
@@ -1523,7 +1639,7 @@ export default function App() {
                       placeholder="https://smartpdf.phongdang.io.vn"
                     />
                     <small className="form-hint">
-                      Mặc định kết nối tới Home Server: <code>{DEFAULT_BACKEND_URL}</code>
+                      Mặc định dùng địa chỉ ứng dụng: <code>{DEFAULT_BACKEND_URL}</code>
                     </small>
                   </div>
 
@@ -1551,8 +1667,6 @@ export default function App() {
               </div>
             </div>
           )}
-        </>
-        )}
       </main>
     </div>
   )

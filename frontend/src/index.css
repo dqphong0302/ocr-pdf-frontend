@@ -735,6 +735,8 @@ body {
 .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--text-main); }
 .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-subtle); }
 .modal-body { padding: 24px; }
+.auth-card { margin: clamp(24px, 6vw, 72px) auto; }
+.auth-error { color: var(--danger); margin-bottom: 16px; }
 
 .form-group { margin-bottom: 16px; }
 .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }

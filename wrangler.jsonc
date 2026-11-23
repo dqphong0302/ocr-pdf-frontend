@@ -7,11 +7,21 @@
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/_health"
+      "/_health",
+      "/api",
+      "/api/*",
+      "/ws",
+      "/ws/*"
     ]
   },
   "build": {
     "command": "pnpm build"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true }
   },
   "main": "worker/index.mjs"
 }
