@@ -1668,6 +1668,10 @@ export default function App() {
             </div>
           )}
       </main>
+
+      <footer className="pd-footer">
+        <p className="pd-eco-line">Hệ sinh thái của ThS. Đặng Quốc Phong: <a href="https://phongdang.io.vn" target="_blank" rel="noopener noreferrer">phongdang.io.vn</a> · ClassTools.vn</p>
+      </footer>
     </div>
   )
 }
