@@ -244,6 +244,19 @@ body[data-pdui-profile="portal"] .pd-container { max-width: var(--container-port
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--on-primary);
+  overflow: hidden;
+}
+
+.pd-brand__icon.pd-brand__icon:has(> img) {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.pd-brand__icon > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .pd-brand__title {

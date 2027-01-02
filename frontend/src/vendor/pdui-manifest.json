@@ -1,12 +1,12 @@
 {
   "name": "PhongDang UI Design System",
   "version": "2.0.0",
-  "builtAt": "2026-09-24T01:38:31.964Z",
-  "sourceDigest": "478dca922e815f795c1645eb16736a4973c9d692613390bd5f3116dc6393c181",
+  "builtAt": "2027-01-02T15:52:32.372Z",
+  "sourceDigest": "6d02729e698596129d84f62bae25a6fd4a284f82e0d3a18e6697e5cd515fa0b1",
   "assets": {
     "pdui.css": {
-      "sha256": "ad0cf37b6376c46a81194e36333d88da8bff692cf6b2ef1f47cbc7b334a02f65",
-      "bytes": 22088
+      "sha256": "951c8d71ea0d3ab01f442b7531e81ab0271439512daec97a71f59e8e142246e2",
+      "bytes": 22330
     },
     "pdui.js": {
       "sha256": "dc55e376f34c91fc2ee6ccd7912cf62ee3392b7ed84ca505fd0b54a302fb4239",
